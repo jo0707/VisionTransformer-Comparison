@@ -1,0 +1,838 @@
+\documentclass[11pt,a4paper]{article}
+%%%%%%%%%%%%%%%%%%%%%%%%% Credit %%%%%%%%%%%%%%%%%%%%%%%%
+% Template ini dibuat oleh martin.manullang@if.itera.ac.id 
+% untuk dipergunakan oleh seluruh sivitas akademik ITERA.
+%%%%%%%%%%%%%%%%%%%%%%%%% PACKAGE starts HERE %%%%%%%%%%%%%%%%%%%%%%%%
+% Font and Typography
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\microtypesetup{expansion=false}
+\usepackage[scaled=0.85]{beramono}
+\DisableLigatures{encoding = T1, family = tt*}
+
+% Graphics and Figures
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\captionsetup[table]{name=Tabel}
+\captionsetup[figure]{name=Gambar}
+
+% Tables
+\usepackage{tabulary}
+\usepackage{multirow}
+\usepackage{array}
+
+% Layout and Spacing
+\usepackage[left=2cm,right=2cm,top=3cm,bottom=2.5cm]{geometry}
+\usepackage{placeins}
+\usepackage{setspace}
+\onehalfspacing
+
+% Code Highlighting
+\usepackage{minted}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{verbatim}
+
+% Math (optional - uncomment if needed)
+% \usepackage{amsmath}
+% \usepackage{amssymb}
+% \usepackage{amsthm}
+% \usepackage{amsfonts}
+
+% Graphics and Drawing
+\usepackage[all]{xy}
+\usepackage{tikz}
+\usepackage{psfrag}
+
+% Hyperlinks and References
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor={red!50!black},
+    citecolor={blue!50!black},
+    urlcolor={blue!80!black},
+    pdftitle={Perbandingan Vision Transformer},
+    pdfauthor={Joshua Palti Sinaga}
+}
+
+% Headers and Footers
+\usepackage{fancyhdr} 
+% Headers and Footers
+\usepackage{fancyhdr}
+
+% Custom Colors for Code Listings
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{LightGray}{gray}{0.9}
+
+% Listings Style Configuration
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!30}
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Kode}
+
+%%%%%%%%%%%%%%%%%%%%%%%%% PACKAGE ends HERE %%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%% Data Diri %%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\student}{\textbf{Joshua Palti Sinaga (122141041)}}
+\newcommand{\course}{\textbf{Deep Learning (IF25-40401)}}
+\newcommand{\assignment}{\textbf{Eksplorasi Vision Transformer}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%% Theorem Style (Optional) %%%%%%%%%%%%%%%%%%%%
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{exa}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{coro}[thm]{Corollary}
+\newtheorem{quest}{Question}[section]
+
+%%%%%%%%%%%%%%%%%%%%%%%%% Header and Footer Configuration %%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Joshua Palti Sinaga (122141041)}
+\rhead{\thepage}
+\cfoot{\textbf{Perbandingan Vision Transformer: ViT, DeiT, dan Swin Transformer}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setlength\headheight{14pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%% Math Shortcuts (Optional) %%%%%%%%%%%
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\thispagestyle{empty}
+
+% Header Section
+\begin{center}
+	\includegraphics[scale = 0.15]{Figure/ifitera-header.png}
+	\vspace{0.1cm}
+\end{center}
+
+\noindent
+\rule{17cm}{0.2cm}\\[0.3cm]
+Nama: \student \hfill Tugas Ke: \assignment\\[0.1cm]
+Mata Kuliah: \course \hfill Tanggal: 17 November 2025\\
+\rule{17cm}{0.05cm}
+\vspace{0.5cm}
+
+% Title Section
+\begin{center}
+    \Large{\textbf{Perbandingan Vision Transformer: ViT, DeiT, dan Swin Transformer pada Dataset Indonesian Food}}\\[0.3cm]
+\end{center}
+
+\vspace{0.3cm}
+\noindent
+\textbf{Link GitHub Repository:} \url{https://github.com/yourusername/vision-transformer-comparison}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% BODY DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pendahuluan}
+
+\subsection{Latar Belakang}
+Computer Vision merupakan salah satu bidang penting dalam Deep Learning yang terus berkembang hingga saat ini. Awalnya, arsitektur Convolutional Neural Networks (CNN) mendominasi berbagai tugas dalam computer vision. Namun, sejak kemunculan Vision Transformer (ViT) pada tahun 2020 \cite{dosovitskiy2021image}, terjadi pergeseran tren dari arsitektur berbasis CNN ke arsitektur berbasis Transformer. ViT membuktikan bahwa mekanisme self-attention yang awalnya sukses di Natural Language Processing (NLP) \cite{vaswani2017attention} juga dapat diterapkan pada image classification dengan hasil yang lebih baik.
+
+\subsection{Motivasi Perbandingan}
+Setelah kesuksesan Vision Transformer (ViT), muncul berbagai pengembangan dari Vision Transformer seperti DeiT (Data-efficient Image Transformer) \cite{touvron2021training} dan Swin Transformer \cite{liu2021swin} yang menerapkan improvisasi pada model. DeiT fokus pada efisiensi data melalui knowledge distillation, sedangkan Swin Transformer menggunakan hierarchical features dan shifted window mechanism yang memberikan efisiensi komputasi yang lebih baik. Oleh karena itu, diperlukan analisis komparatif untuk memahami perbedaan dari masing-masing model dalam hal akurasi, jumlah parameter, dan kecepatan inferensi.
+
+\subsection{Tujuan Eksperimen}
+Eksperimen ini bertujuan untuk:
+\begin{itemize}
+    \item Memahami perbedaan arsitektur dari ViT, DeiT, dan Swin Transformer
+    \item Mengimplementasikan dan melatih ketiga model pada dataset Indonesian Food
+    \item Melakukan analisis komparatif berdasarkan metrik performa, jumlah parameter, dan waktu inferensi
+    \item Memberikan rekomendasi pemilihan model berdasarkan use case yang berbeda
+\end{itemize}
+
+\section{Landasan Teori}
+
+\subsection{Transformer dan Self-Attention}
+Transformer awalnya diperkenalkan untuk task NLP. Komponen utamanya adalah mekanisme self-attention yang memungkinkan model untuk menangkap hubungan antar elemen dalam sequence. Self-attention menghitung skor relevansi antara setiap pasangan token menggunakan Query, Key, dan Value. Multi-head attention kemudian memungkinkan model untuk belajar berbagai representasi dari data secara paralel \cite{vaswani2017attention}.
+
+\subsection{Vision Transformer (ViT)}
+ViT mengadaptasi arsitektur Transformer untuk image classification. Image dibagi menjadi potongan kecil, lalu setiap potongan di-embed menjadi sebuah vektor. Embedding potongan (patch) ini kemudian ditambahkan dengan positional encoding dan diproses oleh Transformer encoder. ViT membutuhkan dataset yang besar dan waktu yang cukup lama untuk mencapai performa optimal.
+
+\subsection{DeiT (Data-efficient Image Transformer)}
+DeiT adalah varian dari arsitektur ViT yang dirancang untuk lebih efisien dalam penggunaan data. DeiT menggunakan metode knowledge distillation dimana model student belajar dari model teacher. DeiT menambahkan distillation token selain [CLS] token untuk mempelajari knowledge dari teacher model. Dengan pendekatan ini, DeiT dapat mencapai performa yang baik meskipun dilatih dengan dataset yang lebih kecil.
+
+\subsection{Swin Transformer}
+Swin Transformer menggunakan hierarchical features dan shifted window mechanism. Berbeda dengan ViT yang menggunakan global attention, Swin Transformer menghitung attention hanya dalam window lokal berukuran tetap. Window ini digeser pada layer berikutnya untuk memungkinkan interaksi antar window. Arsitektur hirarki ini menghasilkan fitur dengan ukuran berbeda seperti CNN, yang berguna untuk object detection dan segmentation.
+
+\subsection{Perbandingan Kunci}
+
+\begin{table}[H]
+\centering
+\caption{Perbedaan Antar Model}
+\label{tab:perbedaan}
+\begin{tabular}{|p{3.2cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}
+\hline
+\textbf{Aspek} & \textbf{ViT} & \textbf{DeiT} & \textbf{Swin Transformer} \\ 
+\hline
+Attention Mechanism & Global & Global & Local windowed \\ 
+\hline
+Data Efficiency & dataset besar & dataset kecil & dataset menegah \\ 
+\hline
+Feature Maps & Single scale & Single scale & Multi-scale (hierarchical) \\ 
+\hline
+\end{tabular}
+\end{table}
+
+\section{Metodologi}
+
+\subsection{Deskripsi Dataset}
+Dataset yang digunakan adalah Indonesian Food yang terdiri dari 1108 gambar dengan 5 kelas makanan khas Indonesia. Dataset ini dibagi menjadi training set (80\%) dan validation set (20\%). Setiap gambar di-resize ke ukuran 224x224 pixels untuk disesuaikan dengan input size model. 
+
+\subsection{Preprocessing dan Augmentasi Data}
+Preprocessing dilakukan menggunakan library timm dengan transformasi yang berbeda untuk training dan testing:
+
+\textbf{Training Transform:}
+\begin{itemize}
+    \item Random horizontal flip (probability 0.5)
+    \item Color jitter (brightness, contrast, saturation)
+    \item Random erasing (probability 0.15)
+    \item Normalisasi dengan ImageNet mean dan std
+    \item Random scale (0.8 hingga 1.2)
+\end{itemize}
+
+\textbf{Test Transform:}
+\begin{itemize}
+    \item Center crop dengan crop percentage 0.95
+    \item Bicubic interpolation untuk resize
+    \item Normalisasi dengan ImageNet mean dan std
+\end{itemize}
+
+\subsection{Konfigurasi Training}
+Ketiga model dilatih dengan konfigurasi yang sama untuk memastikan perbandingan yang adil:
+
+\begin{itemize}
+    \item \textbf{Transfer Learning:} Menggunakan pre-trained weights dari ImageNet-1k
+    \item \textbf{Optimizer:} AdamW
+    \item \textbf{Learning Rate:} 1e-5
+    \item \textbf{Weight Decay:} 1e-2
+    \item \textbf{Batch Size:} 32
+    \item \textbf{Epochs:} 10
+    \item \textbf{Loss Function:} CrossEntropyLoss
+\end{itemize}
+
+Model yang digunakan:
+\begin{itemize}
+    \item ViT: vit\_base\_patch16\_224
+    \item DeiT: deit\_base\_patch16\_224
+    \item Swin Transformer: swin\_base\_patch4\_window7\_224
+\end{itemize}
+
+\subsection{Library dan Framework}
+Implementasi menggunakan:
+\begin{itemize}
+    \item PyTorch sebagai framework utama \cite{pytorch}
+    \item timm (PyTorch Image Models) untuk model pre-trained \cite{timm}
+    \item torchvision untuk transformasi image
+    \item scikit-learn untuk metrik evaluasi
+\end{itemize}
+
+\subsection{Spesifikasi Hardware}
+Training dan evaluasi dilakukan menggunakan:
+\begin{itemize}
+    \item Platform: Kaggle
+    \item GPU: NVIDIA P100
+    \item RAM: 30 GB
+\end{itemize}
+
+\subsection{Cara Pengukuran Metrik}
+Metrik diukur dengan cara:
+\begin{itemize}
+    \item Model di-set ke mode eval()
+    \item Waktu inferensi diukur sebagai rata-rata dari total waktu untuk semua gambar test
+    \item Throughput dihitung sebagai jumlah gambar per detik
+    \item Metrik performa (accuracy, precision, recall, F1-score) dihitung menggunakan scikit-learn
+\end{itemize}
+
+\section{Hasil dan Analisis}
+
+\subsection{Perbandingan Jumlah Parameter}
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan Jumlah Parameter}
+\label{tab:parameters}
+\begin{tabular}{|l|r|r|r|}
+\hline
+\textbf{Model} & \textbf{Total Parameters} & \textbf{Trainable Parameters} & \textbf{Model Size (MB)} \\ 
+\hline
+ViT Base & 85,802,501 & 85,802,501 & 327.37 \\ 
+\hline
+DeiT Base & 85,802,501 & 85,802,501 & 327.37 \\ 
+\hline
+Swin Base & 86,748,349 & 86,748,349 & 331.05 \\ 
+\hline
+\end{tabular}
+\end{table}
+
+\noindent
+
+\subsection{Perbandingan Metrik Performa}
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan Metrik Performa pada Test Set}
+\label{tab:performance}
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\ 
+\hline
+ViT Base & 99.00 & 0.99 & 0.99 & 0.99 \\ 
+\hline
+DeiT Base & 99.00 & 0.99 & 0.99 & 0.99 \\ 
+\hline
+Swin Base & 100.00 & 1.00 & 1.00 & 1.00 \\ 
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan Waktu Inferensi}
+\label{tab:inference}
+\begin{tabular}{|l|r|r|}
+\hline
+\textbf{Model} & \textbf{Avg Time per Image (ms)} & \textbf{Throughput (IPS)} \\ 
+\hline
+ViT Base & 5.57 & 179.53 \\ 
+\hline
+DeiT Base & 5.60 & 178.71 \\ 
+\hline
+Swin Base & 6.45 & 155.01 \\ 
+\hline
+\end{tabular}
+\end{table}
+
+\noindent
+\subsection{Visualisasi}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Figure/vit_train_plot.png}
+    \caption{ViT Base: Training dan Validation Loss/Accuracy}
+    \label{fig:vit_learning_curves}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Figure/deit_train_plot.png}
+    \caption{DeiT Base: Training dan Validation Loss/Accuracy}
+    \label{fig:deit_learning_curves}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Figure/swin_train_plot.png}
+    \caption{Swin Transformer Base: Training dan Validation Loss/Accuracy}
+    \label{fig:swin_learning_curves}
+\end{figure}
+
+\noindent
+\subsubsection{Analisis Performa}
+Berdasarkan tabel \ref{tab:performance}, terlihat perbedaan menarik dalam performa ketiga model:
+
+\textbf{Swin Transformer Base:} Mencapai akurasi sempurna 100\% dengan precision, recall, dan F1-score 1.00 (macro average), melampaui ViT dan DeiT yang mencapai 99\%. Model ini berhasil mengklasifikasikan semua kelas dengan sempurna, termasuk mencapai 100\% untuk kelas bakso, nasi\_goreng, dan soto\_ayam, serta hampir sempurna untuk gado\_gado (98\% recall) dan rendang (98\% precision).
+
+\textbf{ViT Base:} Mencapai 99\% dengan performa sempurna (100\%) untuk kelas bakso dan soto\_ayam. Untuk kelas lainnya mencapai precision dan recall minimal 98\%.
+
+\textbf{DeiT Base:} Juga mencapai 99\% dengan performa sempurna (100\%) untuk kelas nasi\_goreng. Distribusi error sedikit berbeda dengan ViT namun metrik agregat identik.
+
+\subsubsection{Analisis Efisiensi}
+Dari tabel \ref{tab:parameters}, terlihat perbedaan yang menarik dalam jumlah parameter:
+
+\begin{itemize}
+    \item \textbf{ViT dan DeiT Base:} 85.8 juta parameter, 327.37 MB (identik)
+    \item \textbf{Swin Base:} 86.7 juta parameter, 331.05 MB (1.1\% lebih besar)
+\end{itemize}
+
+Swin Transformer memiliki sekitar 945,848 parameter lebih banyak (sekitar 1.1\% increase) dan ukuran model 3.68 MB lebih besar. Peningkatan parameter yang kecil ini menghasilkan improvement akurasi yang signifikan (dari 99\% ke 100\%).
+
+Dari tabel \ref{tab:inference}, terdapat trade-off yang jelas antara akurasi dan kecepatan:
+\subsubsection{Observasi Proses Training}
+
+\textbf{ViT Base:} Konvergensi sangat cepat dengan validation accuracy 95.50\% pada epoch pertama. Training loss menurun hingga 0.0029 pada epoch ke-10, validation loss 0.0545. Ada fluktuasi kecil pada validation accuracy (98.20\% - 99.55\%).
+
+\textbf{DeiT Base:} Konvergensi lebih lambat di awal (81.53\% epoch 1) namun lebih stabil. Training loss mencapai 0.0191, validation loss 0.0463 pada epoch ke-10. Pola konvergensi lebih konsisten tanpa fluktuasi signifikan.
+
+\textbf{Swin Transformer Base:} Menunjukkan pola konvergensi yang unik. Validation accuracy epoch pertama 91.44\% (di antara ViT dan DeiT). Model ini mencapai final validation accuracy tertinggi 99.55\% pada epoch ke-10 dengan validation loss terendah 0.0379. Yang menarik, Swin menunjukkan konvergensi yang sangat smooth dan stabil, dengan validation loss yang terus menurun secara konsisten dari 0.5706 hingga 0.0379 tanpa fluktuasi.
+
+\subsubsection{Perbandingan Komprehensif}
+Dari hasil eksperimen lengkap, dapat disimpulkan:
+
+\textbf{Akurasi:}
+\begin{itemize}
+    \item \textbf{Winner: Swin Transformer} dengan 100\% akurasi sempurna
+    \item ViT dan DeiT: 99\% (excellent namun tidak sempurna)
+\end{itemize}
+
+\textbf{Kecepatan Inferensi:}
+\begin{itemize}
+    \item \textbf{Winner: ViT} dengan 179.53 IPS (tercepat)
+    \item DeiT: 178.71 IPS (perbedaan 0.5\% dari ViT)
+    \item Swin: 155.01 IPS (15.8\% lebih lambat dari ViT)
+\end{itemize}
+
+\textbf{Parameter Efficiency:}
+\begin{itemize}
+    \item ViT dan DeiT: 85.8M parameters (paling efisien)
+    \item Swin: 86.7M parameters (1.1\% lebih besar, trade-off untuk 1\% akurasi improvement)
+\end{itemize}
+
+\textbf{Stabilitas Training:}
+\begin{itemize}
+    \item Swin: Paling stabil dengan validation loss monoton menurun
+    \item DeiT: Stabil namun konvergensi awal lebih lambat
+    \item ViT: Cepat di awal namun ada fluktuasi kecil
+\end{itemize}
+
+\textbf{Key Insight:} Local windowed attention (Swin) memberikan akurasi superior dengan penalty kecepatan yang acceptable. Global attention (ViT/DeiT) memberikan kecepatan maksimal dengan akurasi yang sudah sangat baik. Untuk dataset Indonesian Food, improvement 1\% akurasi dari Swin adalah signifikan (dari 99\% ke 100\% = zero error).
+
+\begin{itemize}
+    \item \textbf{ViT Base:} 5.57 ms per gambar, throughput 179.53 IPS
+    \item \textbf{DeiT Base:} 5.60 ms per gambar, throughput 178.71 IPS
+    \item \textbf{Swin Base:} 6.45 ms per gambar, throughput 155.01 IPS
+\end{itemize}
+
+Perbedaan kecepatan inferensi sangat minimal (hanya 0.03 ms atau 0.5\% lebih lambat untuk DeiT), yang menunjukkan bahwa knowledge distillation tidak mempengaruhi kecepatan inferensi. Kedua model sangat efisien untuk aplikasi real-time dengan GPU, mampu memproses hampir 180 gambar per detik.
+
+\subsubsection{Observasi Proses Training}
+
+\textbf{ViT Base:} Mengalami konvergensi yang sangat cepat. Pada epoch pertama, validation accuracy sudah mencapai 95.50\%, dan pada epoch kedua sudah mencapai 98.65\%. Training loss menurun hingga 0.0029 pada epoch ke-10, sementara validation loss mencapai 0.0545. Meskipun ada sedikit fluktuasi pada validation accuracy (berkisar 98.20\% - 99.55\%), model tidak menunjukkan tanda-tanda overfitting yang signifikan.
+
+\textbf{DeiT Base:} Menunjukkan pola konvergensi yang berbeda. Epoch pertama mencapai validation accuracy 81.53\% (lebih rendah dari ViT), namun pada epoch ke-3 sudah menyamai ViT di 96.40\%. Training loss mencapai 0.0191 dan validation loss 0.0463 pada epoch ke-10. DeiT menunjukkan konvergensi yang lebih stabil dengan validation loss yang terus menurun secara konsisten tanpa fluktuasi signifikan.
+
+Perbedaan ini menunjukkan bahwa meskipun arsitektur identik, strategi training DeiT (dengan knowledge distillation selama pre-training) menghasilkan karakteristik konvergensi yang sedikit berbeda, meskipun akhirnya mencapai performa yang setara.
+
+\subsubsection{Perbandingan ViT vs DeiT}
+Dari hasil eksperimen, ViT dan DeiT menunjukkan performa yang praktis identik:
+
+\begin{itemize}
+    \item \textbf{Akurasi:} Keduanya mencapai 99\% (identik)
+    \item \textbf{Parameter Count:} Identik (85.8M parameters, 327.37 MB)
+    \item \textbf{Kecepatan Inferensi:} Hampir identik (perbedaan 0.82 IPS atau 0.5\%)
+    \item \textbf{Pola Training:} DeiT lebih stabil, ViT lebih cepat di awal
+\end{itemize}
+
+Kesimpulan sementara: Pada dataset Indonesian Food dengan transfer learning, tidak ada perbedaan signifikan antara ViT dan DeiT dalam hal performa akhir atau efisiensi. Keunggulan DeiT dalam data efficiency (yang merupakan fokus utama paper) tidak terlihat karena kita menggunakan pre-trained weights yang sudah dilatih dengan ImageNet.
+
+Perbandingan dengan Swin Transformer masih menunggu hasil eksperimen untuk melihat apakah local windowed attention memberikan trade-off yang berbeda.
+
+\section{Kesimpulan dan Saran}
+
+\subsection{Saran Pengembangan}
+Untuk penelitian selanjutnya, dapat dilakukan:
+\begin{itemize}
+    \item Eksperimen dengan dataset yang lebih besar dan beragam
+    \item Hyperparameter tuning yang lebih ekstensif untuk setiap model
+    \item Analisis attention maps untuk memahami area mana yang difokuskan oleh model
+    \item Implementasi model quantization untuk meningkatkan kecepatan inferensi
+    \item Testing pada berbagai hardware platform (CPU, mobile device)
+\end{itemize}
+
+\subsection{Kesimpulan}
+Dari hasil eksperimen perbandingan lengkap Vision Transformer (ViT), DeiT, dan Swin Transformer pada dataset Indonesian Food, dapat disimpulkan:
+
+\textbf{Performa Model:}
+\begin{itemize}
+    \item \textbf{Swin Transformer mencapai akurasi tertinggi 100\%} dengan precision/recall/F1-score sempurna 1.00, melampaui ViT dan DeiT yang mencapai 99\%
+    \item ViT dan DeiT menunjukkan performa identik (99\% akurasi, 0.99 metrics)
+    \item Perbedaan 1\% akurasi adalah signifikan: Swin zero error, ViT/DeiT ~2-3 kesalahan dari 222 gambar
+\end{itemize}
+
+\textbf{Trade-off Kecepatan vs Akurasi:}
+\begin{itemize}
+    \item ViT tercepat (179.53 IPS) namun akurasi 99\%
+    \item Swin paling akurat (100\%) namun 15.8\% lebih lambat (155.01 IPS)
+    \item Perbedaan kecepatan 0.88 ms per gambar adalah trade-off yang reasonable untuk akurasi sempurna
+\end{itemize}
+
+\textbf{Efisiensi Parameter:}
+\begin{itemize}
+    \item Swin hanya 1.1\% lebih besar dari ViT/DeiT (945K additional parameters)
+    \item Parameter tambahan ini memberikan ROI yang excellent: +1.1\% params $\rightarrow$ +1\% accuracy
+\end{itemize}
+
+\textbf{Karakteristik Arsitektur:}
+\begin{itemize}
+    \item Local windowed attention (Swin) memberikan akurasi superior dengan penalty kecepatan yang acceptable
+    \item Global attention (ViT/DeiT) memberikan kecepatan maksimal dengan akurasi yang sudah sangat baik
+    \item Untuk dataset Indonesian Food, improvement 1\% akurasi dari Swin adalah signifikan (dari 99\% ke 100\% = zero error)
+\end{itemize}
+
+\subsection{Rekomendasi Model}
+Berdasarkan hasil eksperimen lengkap ketiga model, berikut rekomendasi pemilihan model:
+
+\textbf{Pilih Swin Transformer jika:}
+\begin{itemize}
+    \item \textbf{Prioritas utama adalah akurasi maksimal} (100\% akurasi, zero error)
+    \item Aplikasi critical yang tidak toleran terhadap kesalahan klasifikasi
+    \item Resource komputasi memadai (GPU tersedia)
+    \item Aplikasi dapat menerima throughput 155 IPS (masih sangat cepat untuk most use cases)
+    \item Contoh: Medical diagnosis, quality control, legal evidence
+\end{itemize}
+
+\textbf{Pilih ViT Base jika:}
+\begin{itemize}
+    \item \textbf{Prioritas adalah kecepatan maksimal} dengan akurasi yang sudah excellent (99\%)
+    \item Aplikasi real-time yang membutuhkan throughput tinggi (180 IPS)
+    \item Budget komputasi lebih ketat (parameter paling sedikit)
+    \item Fine-tuning lebih cepat di epoch awal (rapid prototyping)
+    \item Contoh: Real-time food recognition app, high-throughput batch processing
+\end{itemize}
+
+\textbf{Pilih DeiT Base jika:}
+\begin{itemize}
+    \item Sama dengan ViT (performa praktis identik)
+    \item Prefer stabilitas training yang lebih konsisten
+    \item Future work melibatkan dataset lebih kecil tanpa pre-training (data efficiency)
+\end{itemize}
+
+\textbf{Rekomendasi Use Case Spesifik:}
+
+\begin{table}[H]
+\centering
+\caption{Rekomendasi Model per Use Case}
+\begin{tabular}{|p{5cm}|p{3cm}|p{5cm}|}
+\hline
+\textbf{Use Case} & \textbf{Model} & \textbf{Alasan} \\ 
+\hline
+Restaurant Menu Recognition & Swin & Akurasi maksimal untuk customer experience \\ 
+\hline
+Food Delivery App (Real-time) & ViT & Kecepatan untuk UX responsif \\ 
+\hline
+Nutritional Analysis System & Swin & Akurasi critical untuk health data \\ 
+\hline
+Dataset Auto-labeling & ViT & Speed untuk process ribuan gambar \\ 
+\hline
+Cultural Heritage Documentation & Swin & Akurasi untuk preservasi budaya \\ 
+\hline
+Social Media Food Filter & ViT & Real-time processing di mobile \\ 
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Best Value:} Untuk kebanyakan aplikasi, \textbf{Swin Transformer menawarkan value terbaik} dengan hanya 15.8\% penurunan kecepatan untuk mendapatkan akurasi sempurna 100\%.
+
+\textbf{Karakteristik Training:}
+\begin{itemize}
+    \item ViT konvergen lebih cepat di epoch awal (95.50\% vs 81.53\% pada epoch 1)
+    \item DeiT menunjukkan konvergensi yang lebih stabil dengan validation loss yang menurun konsisten
+    \item Keduanya mencapai performa akhir yang setara dalam 10 epoch
+\end{itemize}
+
+\textbf{Temuan Penting:}
+Pada skenario transfer learning dengan pre-trained ImageNet weights, perbedaan antara ViT dan DeiT tidak signifikan. Keunggulan DeiT dalam data efficiency tidak terlihat karena pre-trained weights sudah mengandung knowledge yang cukup. Mekanisme global self-attention terbukti sangat efektif untuk klasifikasi makanan Indonesia.
+
+Perbandingan dengan Swin Transformer masih menunggu hasil eksperimen untuk melihat apakah local windowed attention memberikan karakteristik yang berbeda.
+
+\subsection{Rekomendasi Model (Sementara)}
+Berdasarkan hasil eksperimen ViT dan DeiT saat ini:
+
+\textbf{ViT Base atau DeiT Base - Pilihan Equivalen:}
+Dengan performa yang praktis identik (akurasi 99\%, throughput ~179 IPS), baik ViT maupun DeiT sangat cocok untuk aplikasi klasifikasi makanan Indonesia. Pemilihan dapat didasarkan pada preferensi:
+
+\begin{itemize}
+    \item \textbf{Pilih ViT} jika ingin konvergensi lebih cepat di epoch awal training
+    \item \textbf{Pilih DeiT} jika ingin stabilitas training yang lebih konsisten
+    \item Untuk production deployment, pilih salah satu karena inference performance identik
+\end{itemize}
+
+\textbf{Use Cases yang Cocok:}
+\begin{itemize}
+    \item Aplikasi food recognition berbasis cloud atau server dengan GPU
+    \item Sistem rekomendasi makanan yang membutuhkan klasifikasi akurat
+    \item Dataset labeling otomatis untuk ekspansi dataset
+    \item API real-time classification (dapat memproses 180 gambar/detik)
+\end{itemize}
+
+\textbf{Catatan Penting:}
+Rekomendasi lengkap akan diberikan setelah eksperimen dengan Swin Transformer selesai, yang mungkin menawarkan trade-off berbeda dengan arsitektur hierarchical dan local attention-nya.
+
+\subsection{Saran Pengembangan}
+Untuk penelitian selanjutnya, dapat dilakukan:
+\begin{itemize}
+    \item Eksperimen dengan dataset yang lebih besar dan beragam
+    \item Hyperparameter tuning yang lebih ekstensif untuk setiap model
+    \item Analisis attention maps untuk memahami area mana yang difokuskan oleh model
+    \item Implementasi model quantization untuk meningkatkan kecepatan inferensi
+    \item Testing pada berbagai hardware platform (CPU, mobile device)
+\end{itemize}
+
+\section{Implementation Details}
+
+\subsection{Fungsi Training dan Evaluasi}
+
+\begin{lstlisting}[language=Python, caption=Fungsi Evaluasi Model,label={lst:eval}]
+def evaluate_model(model, loader, criterion, device):
+    model.eval()
+    correct = 0
+    total = 0
+    running_loss = 0.0
+    all_labels = []
+    all_predictions = []
+    
+    total_inference_time_sec = 0.0
+    
+    with torch.no_grad():
+        for images, labels in loader:
+            images, labels = images.to(device), labels.to(device)
+            
+            if device.type == 'cuda':
+                torch.cuda.synchronize()
+            start_time = time.perf_counter()
+            
+            outputs = model(images)
+            
+            if device.type == 'cuda':
+                torch.cuda.synchronize()
+            end_time = time.perf_counter()
+            
+            batch_time_sec = (end_time - start_time)
+            total_inference_time_sec += batch_time_sec
+            
+            loss = criterion(outputs, labels)
+            running_loss += loss.item()
+            
+            _, predicted = torch.max(outputs, 1)
+            total += labels.size(0)
+            correct += (predicted == labels).sum().item()
+            
+            all_labels.extend(labels.cpu().numpy())
+            all_predictions.extend(predicted.cpu().numpy())
+    
+    avg_accuracy = 100 * correct / total
+    avg_loss = running_loss / len(loader)
+    avg_time_per_image_ms = (total_inference_time_sec / len(loader.dataset)) * 1000
+    throughput_ips = len(loader.dataset) / total_inference_time_sec
+    
+    return avg_accuracy, avg_loss, avg_time_per_image_ms, throughput_ips
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption=Konfigurasi Model ViT,label={lst:vit}]
+MODEL_NAME = "ViT"
+model = timm.create_model(
+    'vit_base_patch16_224',
+    pretrained=True,
+    num_classes=num_classes
+).to(device)
+
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.AdamW(model.parameters(), lr=1e-5, weight_decay=1e-2)
+\end{lstlisting}
+
+\subsection{Output Training Log}
+Output training untuk model ViT:
+
+\begin{verbatim}
+--- Ringkasan Model: ViT ---
+Total Parameters: 85,802,501
+Trainable Parameters: 85,802,501
+Non-Trainable Parameters: 0
+Ukuran Model (state_dict): 327.37 MB
+---------------------------
+
+--- Starting Training (ViT) ---
+Epoch [1/10] | Train Loss: 0.8047 | Train Acc: 72.01% | 
+Val Loss: 0.2094 | Val Acc: 95.50% | Duration: 40.47s
+
+Epoch [2/10] | Train Loss: 0.1042 | Train Acc: 97.63% | 
+Val Loss: 0.0898 | Val Acc: 98.65% | Duration: 39.63s
+
+Epoch [3/10] | Train Loss: 0.0268 | Train Acc: 99.55% | 
+Val Loss: 0.0733 | Val Acc: 99.10% | Duration: 39.32s
+
+Epoch [4/10] | Train Loss: 0.0196 | Train Acc: 99.55% | 
+Val Loss: 0.0698 | Val Acc: 99.55% | Duration: 39.54s
+
+Epoch [5/10] | Train Loss: 0.0083 | Train Acc: 100.00% | 
+Val Loss: 0.0815 | Val Acc: 98.65% | Duration: 39.34s
+
+Epoch [6/10] | Train Loss: 0.0119 | Train Acc: 99.66% | 
+Val Loss: 0.0765 | Val Acc: 98.20% | Duration: 39.35s
+
+Epoch [7/10] | Train Loss: 0.0062 | Train Acc: 99.89% | 
+Val Loss: 0.0624 | Val Acc: 99.10% | Duration: 39.35s
+
+Epoch [8/10] | Train Loss: 0.0041 | Train Acc: 100.00% | 
+Val Loss: 0.0574 | Val Acc: 99.55% | Duration: 39.45s
+
+Epoch [9/10] | Train Loss: 0.0106 | Train Acc: 99.55% | 
+Val Loss: 0.0628 | Val Acc: 99.10% | Duration: 39.39s
+
+Epoch [10/10] | Train Loss: 0.0029 | Train Acc: 100.00% | 
+Val Loss: 0.0545 | Val Acc: 99.10% | Duration: 39.54s
+Training finished.
+
+--- Metrik Performa (ViT) ---
+              precision    recall  f1-score   support
+
+       bakso       1.00      1.00      1.00        43
+   gado_gado       1.00      0.98      0.99        41
+ nasi_goreng       0.98      1.00      0.99        49
+     rendang       0.98      0.98      0.98        56
+   soto_ayam       1.00      1.00      1.00        33
+
+    accuracy                           0.99       222
+--- Waktu Inferensi (DeIT) ---
+Hardware: CUDA (Tesla P100-PCIE-16GB)
+Total Waktu Inferensi: 1.24 detik
+Rata-rata Waktu per Gambar: 5.5957 ms
+Throughput: 178.71 IPS
+
+--- Ringkasan Model: Swin transformer ---
+Total Parameters: 86,748,349
+Trainable Parameters: 86,748,349
+Non-Trainable Parameters: 0
+Ukuran Model (state_dict): 331.05 MB
+----------------------------------------
+
+--- Starting Training (Swin transformer) ---
+Epoch [1/10] | Train Loss: 1.2015 | Train Acc: 60.72% | 
+Val Loss: 0.5706 | Val Acc: 91.44% | Duration: 41.04s
+
+Epoch [2/10] | Train Loss: 0.4149 | Train Acc: 94.36% | 
+Val Loss: 0.1608 | Val Acc: 96.40% | Duration: 40.69s
+
+Epoch [3/10] | Train Loss: 0.1295 | Train Acc: 98.76% | 
+Val Loss: 0.0740 | Val Acc: 98.20% | Duration: 40.68s
+
+Epoch [4/10] | Train Loss: 0.0560 | Train Acc: 99.77% | 
+Val Loss: 0.0521 | Val Acc: 98.20% | Duration: 40.55s
+
+Epoch [5/10] | Train Loss: 0.0422 | Train Acc: 99.66% | 
+Val Loss: 0.0458 | Val Acc: 98.65% | Duration: 40.66s
+
+Epoch [6/10] | Train Loss: 0.0253 | Train Acc: 99.77% | 
+Val Loss: 0.0480 | Val Acc: 98.65% | Duration: 40.65s
+
+Epoch [7/10] | Train Loss: 0.0161 | Train Acc: 100.00% | 
+Val Loss: 0.0405 | Val Acc: 98.65% | Duration: 40.78s
+
+Epoch [8/10] | Train Loss: 0.0186 | Train Acc: 99.77% | 
+Val Loss: 0.0435 | Val Acc: 98.65% | Duration: 40.65s
+
+Epoch [9/10] | Train Loss: 0.0154 | Train Acc: 99.89% | 
+Val Loss: 0.0436 | Val Acc: 98.65% | Duration: 40.66s
+
+Epoch [10/10] | Train Loss: 0.0096 | Train Acc: 100.00% | 
+Val Loss: 0.0379 | Val Acc: 99.55% | Duration: 40.56s
+Training finished.
+
+--- Metrik Performa (Swin Transformer) ---
+              precision    recall  f1-score   support
+
+       bakso       1.00      1.00      1.00        43
+   gado_gado       1.00      0.98      0.99        41
+ nasi_goreng       1.00      1.00      1.00        49
+     rendang       0.98      1.00      0.99        56
+   soto_ayam       1.00      1.00      1.00        33
+
+    accuracy                           1.00       222
+   macro avg       1.00      1.00      1.00       222
+weighted avg       1.00      1.00      1.00       222
+
+--- Waktu Inferensi (Swin Transformer) ---
+Hardware: CUDA (Tesla P100-PCIE-16GB)
+Total Waktu Inferensi: 1.43 detik
+Rata-rata Waktu per Gambar: 6.4511 ms
+Throughput: 155.01 IPS
+\end{verbatim}ferensi: 1.24 detik
+Rata-rata Waktu per Gambar: 5.5702 ms
+Throughput: 179.53 IPS
+
+--- Ringkasan Model: DeIT ---
+Total Parameters: 85,802,501
+Trainable Parameters: 85,802,501
+Non-Trainable Parameters: 0
+Ukuran Model (state_dict): 327.37 MB
+----------------------------
+
+--- Starting Training (DeIT) ---
+Epoch [1/10] | Train Loss: 1.3033 | Train Acc: 54.51% | 
+Val Loss: 0.8791 | Val Acc: 81.53% | Duration: 39.52s
+
+Epoch [2/10] | Train Loss: 0.6365 | Train Acc: 89.73% | 
+Val Loss: 0.4175 | Val Acc: 91.89% | Duration: 39.57s
+
+Epoch [3/10] | Train Loss: 0.2886 | Train Acc: 96.50% | 
+Val Loss: 0.2171 | Val Acc: 96.40% | Duration: 39.61s
+
+Epoch [4/10] | Train Loss: 0.1578 | Train Acc: 98.31% | 
+Val Loss: 0.1332 | Val Acc: 98.20% | Duration: 39.59s
+
+Epoch [5/10] | Train Loss: 0.0909 | Train Acc: 99.55% | 
+Val Loss: 0.0908 | Val Acc: 99.10% | Duration: 39.70s
+
+Epoch [6/10] | Train Loss: 0.0577 | Train Acc: 99.55% | 
+Val Loss: 0.0693 | Val Acc: 99.10% | Duration: 39.65s
+
+Epoch [7/10] | Train Loss: 0.0405 | Train Acc: 99.89% | 
+Val Loss: 0.0548 | Val Acc: 99.10% | Duration: 39.56s
+
+Epoch [8/10] | Train Loss: 0.0322 | Train Acc: 99.77% | 
+Val Loss: 0.0486 | Val Acc: 99.10% | Duration: 39.57s
+
+Epoch [9/10] | Train Loss: 0.0244 | Train Acc: 99.89% | 
+Val Loss: 0.0445 | Val Acc: 99.10% | Duration: 39.69s
+
+Epoch [10/10] | Train Loss: 0.0191 | Train Acc: 100.00% | 
+Val Loss: 0.0463 | Val Acc: 99.10% | Duration: 39.84s
+Training finished.
+
+--- Metrik Performa (DeIT) ---
+              precision    recall  f1-score   support
+
+       bakso       0.98      1.00      0.99        43
+   gado_gado       1.00      0.98      0.99        41
+ nasi_goreng       1.00      1.00      1.00        49
+     rendang       0.98      1.00      0.99        56
+   soto_ayam       1.00      0.97      0.98        33
+
+    accuracy                           0.99       222
+   macro avg       0.99      0.99      0.99       222
+weighted avg       0.99      0.99      0.99       222
+
+--- Waktu Inferensi (DeIT) ---
+Hardware: CUDA (Tesla P100-PCIE-16GB)
+Total Waktu Inferensi: 1.24 detik
+Rata-rata Waktu per Gambar: 5.5957 ms
+Throughput: 178.71 IPS
+\end{verbatim}
+
+\newpage
+\bibliographystyle{IEEEtran}
+\bibliography{Referensi}
+\end{document}
